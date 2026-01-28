@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link href="https://fonts.googleapis.com/css?family=Material+Icons|Roboto:300,400,500,700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CNHI Referral Dashboard (Exact Replica)</title>
+
+  <style>
+    /* --- RESET & LAYOUT --- */
+    body { margin: 0; font-family: "Roboto", sans-serif; background-color: #f5f5f5; display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 240px; background-color: #1b263b; color: white; display: flex; flex-direction: column; flex-shrink: 0; }
+    .sidebar-logo { padding: 20px; font-weight: bold; font-size: 1.2rem; display: flex; align-items: center; gap: 10px;}
+    .sidebar-item { padding: 15px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; color: #a0a0a0; font-size: 0.9rem;}
+    .sidebar-item.active { background-color: rgba(255,255,255,0.08); color: white; border-left: 4px solid white;}
+    .main-content { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .header { background: white; padding: 10px 24px; box-shadow: 0px 2px 4px -1px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; min-height: 64px; }
+    .content-scroll { padding: 24px; padding-bottom: 80px; }
+    .MuiPaper-elevation2 { background-color: #fff; border-radius: 4px; margin-bottom: 24px; padding: 16px; box-shadow: 0px 3px 1px -2px rgba(0,0,0,0.2); }
+    .card-header { color: #1976d2; font-size: 1.1rem; font-weight: 500; margin-bottom: 16px; display: flex; justify-content: space-between; }
+    .grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .field-label { font-size: 0.75rem; color: #666; margin-bottom: 4px; }
+    .field-value { font-size: 0.875rem; color: #000; font-weight: 400; }
+    .upload-box { border: 1px dashed rgba(0, 0, 0, 0.23); border-radius: 4px; padding: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #fafafa; text-align: center; }
+    .upload-text { font-size: 0.75rem; color: #666; margin-bottom: 8px; }
+
+    /* ============================================================
+       EXACT CLASSES FROM SCREENSHOTS (STYLES TO MAKE THEM VISIBLE)
+       ============================================================ */
+
+    /* 1. BROWSE BUTTON [From photo_2026-01-27...] */
+    .css-zkvbm9 {
+      margin: 0;
+      font-family: "Roboto", sans-serif;
+      font-weight: 400;
+      font-size: 0.875rem;
+      line-height: 1.43;
+      letter-spacing: 0.01071em;
+      color: #1976d2;
+      text-decoration: underline;
+      text-transform: none;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 0;
+    }
+    .css-zkvbm9:hover { text-decoration: underline; }
+
+    /* 2. ACCEPT BUTTON [From photo_٢٠٢٦-٠١-٢٦_٢٢-٠٦-٠٨.jpg] */
+    .css-1ja3u6y {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-width: 64px;
+      padding: 6px 16px;
+      border-radius: 4px;
+      font-family: "Roboto", sans-serif;
+      font-weight: 500;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0px 3px 1px -2px rgba(0,0,0,0.2);
+      color: #fff;
+      background-color: #1976d2;
+      pointer-events: auto;
+    }
+    .css-1ja3u6y:hover { background-color: #115293; }
+
+    /* 3. TIMER MESSAGE [From photo_2026-01-28_18-34-34.jpg] */
+    .css-1xsto0d {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        justify-content: center;
+        font-family: "Roboto", sans-serif;
+    }
+
+    /* 4. DROPDOWN LIST CONTAINER [From photo_2026-01-28_18-34-29.jpg] */
+    .css-r8u8y9 {
+        list-style: none;
+        margin: 0;
+        padding: 8px 0;
+        position: relative;
+        background-color: #fff;
+    }
+
+    /* 5. DROPDOWN ITEM [From photo_2026-01-28_18-34-29.jpg] */
+    .css-i76njs {
+        font-family: "Roboto", sans-serif;
+        font-weight: 400;
+        font-size: 1rem;
+        line-height: 1.5;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 6px 16px;
+        width: 100%;
+        box-sizing: border-box;
+        cursor: pointer;
+        color: rgba(0, 0, 0, 0.87);
+        list-style: none;
+        background-color: #fff;
+    }
+    .css-i76njs:hover { background-color: rgba(0, 0, 0, 0.04); }
+
+    /* --- Helper Styles --- */
+    .timer-container { position: fixed; bottom: 0; left: 240px; right: 0; background-color: #ed6c02; color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; z-index: 1000; }
+    .action-bar { position: fixed; bottom: 0; right: 0; left: 240px; padding: 16px 24px; background: transparent; display: flex; justify-content: flex-end; gap: 16px; pointer-events: none; }
+    .hidden { display: none !important; }
+    .btn-reject { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; padding: 6px 16px; border-radius: 4px; background-color: #d32f2f; color: #fff; border: 0; cursor: pointer; pointer-events: auto; font-family: "Roboto", sans-serif; font-weight: 500; font-size: 0.875rem; text-transform: uppercase;}
+    
+    /* Dropdown UI Logic */
+    .dropdown-box { position: relative; width: 100%; border: 1px solid rgba(0,0,0,0.23); border-radius: 4px; padding: 10px; cursor: pointer; background: #fff; }
+    .dropdown-menu-wrapper { position: absolute; top: 100%; left: 0; width: 100%; background: #fff; border: 1px solid #ccc; z-index: 100; display: none; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    .dropdown-menu-wrapper.show { display: block; }
+    #status-msg { margin-top: 10px; font-weight: bold; font-size: 0.9rem; color: green; }
+  </style>
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <div class="sidebar-logo"><span class="material-icons" style="margin-right:10px;">local_hospital</span> CNHI</div>
+    <div class="sidebar-item"><span class="material-icons">dashboard</span> Dashboard</div>
+    <div class="sidebar-item active"><span class="material-icons">assignment</span> Referral Details</div>
+  </div>
+
+  <div class="main-content">
+    <header class="header">
+      <div style="display:flex; align-items:center; gap:10px;"><span class="material-icons" style="color:#666;">menu</span> <span style="font-weight:500;">Referral Details</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span id="status-badge" style="background:#fff3e0; color:#e65100; padding:4px 10px; border-radius:16px; font-size:0.75rem; font-weight:bold;">PENDING</span> <span class="material-icons" style="color:#666;">account_circle</span></div>
+    </header>
+
+    <div class="content-scroll">
+      <div class="MuiPaper-elevation2">
+        <div class="card-header">Patient Information <span class="material-icons">expand_less</span></div>
+        <div class="grid-container">
+          <div><div class="field-label">National ID</div><div class="field-value">1068754793</div></div>
+          <div><div class="field-label">First Name</div><div class="field-value">Walaa.Butti</div></div>
+        </div>
+      </div>
+
+      <div class="MuiPaper-elevation2">
+        <div class="card-header">Decision Option <span class="material-icons">expand_less</span></div>
+        
+        <div class="dropdown-box" onclick="toggleDropdown()">
+            <span id="selected-decision">Select Decision</span>
+            <span class="material-icons" style="float:right">arrow_drop_down</span>
+            
+            <div id="decision-menu" class="dropdown-menu-wrapper">
+                <ul class="MuiList-root MuiList-padding MuiMenu-list css-r8u8y9" role="menu" tabindex="-1">
+                    
+                    <li class="MuiButtonBase-root MuiMenuItem-root MuiMenuItem-gutters MuiMenuItem-root MuiMenuItem-gutters css-i76njs" tabindex="0" role="option" aria-selected="false" data-value="[object Object]" onclick="selectOption('Auto')">
+                        Auto
+                    </li>
+
+                    <li class="MuiButtonBase-root MuiMenuItem-root MuiMenuItem-gutters MuiMenuItem-root MuiMenuItem-gutters css-i76njs" tabindex="-1" role="option" aria-selected="false" data-value="[object Object]" onclick="selectOption('Acceptance')">
+                        Acceptance
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+      </div>
+
+      <div class="MuiPaper-elevation2">
+        <div class="card-header">File Upload <span class="material-icons">expand_less</span></div>
+        <div class="upload-box">
+          <p class="upload-text">Allowed files: .JPG, .JPEG, .PDF</p>
+          <div style="display:flex; align-items:center; gap:5px;">
+             <span class="material-icons" style="color:#1976d2;">cloud_upload</span>
+             <input type="file" id="fileInput" style="display:none;">
+             
+             <button class="MuiTypography-root MuiTypography-body2 MuiLink-root MuiLink-underlineAlways MuiLink-button css-zkvbm9" onclick="document.getElementById('fileInput').click()">browse</button>
+             
+          </div>
+          <div id="status-msg"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="timer-bar" class="timer-container">
+    <div class="MuiAlert-message css-1xsto0d">
+        <span class="material-icons">warning</span>
+        <span>Wait period active. Time remaining: <span id="countdown">--:--</span></span>
+    </div>
+  </div>
+
+  <div id="action-buttons" class="action-bar hidden">
+    
+    <button class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeSmall MuiButton-containedSizeSmall MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeSmall MuiButton-containedSizeSmall css-1ja3u6y" tabindex="0" type="button" onclick="performAction('accept')">
+        Accept Referral
+    </button>
+
+    <button onclick="performAction('reject')" class="btn-reject">Reject Referral</button>
+  </div>
+
+  <script>
+    // --- TIMER LOGIC ---
+    const TIME_DURATION_MS = 60 * 1000; 
+    const STORAGE_KEY = 'static_simulation_timer'; 
+    const timerBar = document.getElementById('timer-bar');
+    const actionButtons = document.getElementById('action-buttons');
+    const countdownEl = document.getElementById('countdown');
+
+    const now = Date.now();
+    let targetTime = sessionStorage.getItem(STORAGE_KEY);
+    if (!targetTime) { targetTime = now + TIME_DURATION_MS; sessionStorage.setItem(STORAGE_KEY, targetTime); } 
+    else { targetTime = parseInt(targetTime, 10); }
+
+    const diff = targetTime - now;
+    if (diff <= 0) {
+        timerBar.style.display = 'none'; 
+        actionButtons.classList.remove('hidden'); 
+    } else {
+        timerBar.style.display = 'flex';
+        actionButtons.classList.add('hidden');
+        const totalSecondsLeft = Math.ceil(diff / 1000);
+        const minutes = Math.floor(totalSecondsLeft / 60);
+        const seconds = totalSecondsLeft % 60;
+        countdownEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    // --- UPLOAD LOGIC ---
+    document.getElementById('fileInput').addEventListener('change', function() {
+        if (this.files[0]) {
+            document.getElementById('status-msg').textContent = `File ${this.files[0].name} uploaded!`;
+        }
+    });
+
+    // --- DROPDOWN LOGIC ---
+    function toggleDropdown() {
+        document.getElementById('decision-menu').classList.toggle('show');
+    }
+    function selectOption(val) {
+        document.getElementById('selected-decision').textContent = val;
+    }
+
+    // --- ACTION LOGIC ---
+    function performAction(type) {
+        if(type === 'accept') {
+            alert("Success: Referral Accepted");
+            actionButtons.innerHTML = '<span style="color:green; background:white; padding:5px;">Accepted</span>';
+            document.getElementById('status-badge').textContent = "ACCEPTED";
+            document.getElementById('status-badge').style.color = "green";
+        } else {
+            alert("Referral Rejected");
+        }
+    }
+  </script>
+
+</body>
+</html>
